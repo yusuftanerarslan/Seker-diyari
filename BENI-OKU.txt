@@ -1,0 +1,6 @@
+Şeker Diyarı paketleme dosyaları (henüz bir Mac üzerinde denenmedi)
+
+1. capacitor.config.json içindeki "com.example.sekerdiyari" yerine kendi kimliğini yaz (ör. com.adin.sekerdiyari).
+2. Bu klasörün tamamını GitHub'da yeni bir depoya yükle (.github klasörü dahil).
+3. Actions > "iOS deneme derlemesi" > Run workflow.
+4. Telefona kurmak ve mağazaya göndermek için Apple Developer üyeliği ve imzalama adımı gerekir; üyelik açılınca eklenecek.
