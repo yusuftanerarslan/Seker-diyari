@@ -164,6 +164,8 @@ h2,.btn,.node,#lvl,#mv,.ribbon,#mhead{font-family:Pop,Candy,system-ui;font-weigh
 .acts .sq{width:56px;padding:6px;background:#8a6ad0}.sq svg{width:34px;height:34px;display:block;margin:auto}
 .baker{position:absolute;left:-6px;top:120px;width:84px;transform:rotate(-10deg);pointer-events:none;animation:peekin2 .6s cubic-bezier(.2,1.4,.4,1) .3s both}@keyframes peekin2{from{transform:translateX(-120%) rotate(30deg)}}
 @media(max-height:640px){.sign h2{font-size:27px}.baker{width:60px;top:96px}.counter{padding-bottom:8px}.tag_ em{display:none}.tag_ b{font-size:17px}.counter>.sec{margin-top:4px;font-size:13px}.candles{height:36px;transform:scale(.85)}.acts{margin-top:6px}.acts button{font-size:18px;padding:6px 8px}.sour{width:70px}}
+.code{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:6px;font:11px/1.3 monospace;border:2px solid #dcb8a0;border-radius:8px;resize:none;user-select:text;-webkit-user-select:text;word-break:break-all}
+#codeMsg{min-height:18px;margin:4px 0;font-size:13px}
 </style></head><body>
 <style>
 #map{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -1109,6 +1111,19 @@ function failed(bomb,n,btns){const el=screen_('lost',bomb?'Bomba patladı!':L.ti
  goalKeys.forEach(k=>{if(!remain(k))return;const d=document.createElement('div');d.appendChild(icon(k));d.insertAdjacentHTML('beforeend',`<b>${remain(k)}</b>`);c.querySelector('.missing').appendChild(d)});
  const acts=c.querySelector('.acts');btns.forEach(([t,f,cls])=>{const b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=()=>{sfx.pick();f()};acts.appendChild(b)});
  const h=chef('sad');h.className='baker';el.appendChild(h)}
+/* ================= kayıt kodu: ilerlemeyi elle saklama ve geri yükleme ================= */
+const makeCode=()=>'SD1.'+btoa(unescape(encodeURIComponent(JSON.stringify(P))));
+function readCode(t){try{t=t.replace(/\s+/g,'');if(!t.startsWith('SD1.'))return null;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
+ const num=(v,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,Math.floor(v))):a,flags=v=>Object.fromEntries(Object.entries(v||{}).filter(([k])=>/^\w{1,12}$/.test(k)).map(([k,x])=>[k,num(+x,0,9999)]));
+ if(!o||typeof o!=='object'||!o.open||!o.stars)return null;
+ return{open:num(o.open,1,LEVELS),stars:flags(o.stars),lives:num(o.lives,0,MAX),nextAt:num(o.nextAt,0,Date.now()+36e5),gold:num(o.gold,0,1e7),streak:num(o.streak,0,7),tut:num(+o.tut,0,9),seen:flags(o.seen),story:flags(o.story),chest:flags(o.chest),boost:flags(o.boost),set:flags(o.set),
+  daily:{last:String(o.daily?.last||'').replace(/[^\d-]/g,'').slice(0,10),streak:num(o.daily?.streak,0,999)},spin:String(o.spin||'').replace(/[^\d-]/g,'').slice(0,10)}}catch(e){return null}}
+function codeScreen(){modal('Kayıt kodu',`<div class="plate"><em>Kodunu kopyala, Notlar'a yapıştırıp sakla.</em><textarea id="myCode" class="code" readonly rows="3" aria-label="Kayıt kodun"></textarea><button class="btn" id="copyCode">Kopyala</button></div><div class="plate"><em>Kaydını geri yüklemek için kodu buraya yapıştır.</em><textarea id="inCode" class="code" rows="3" aria-label="Yüklenecek kod"></textarea><button class="btn" id="loadCode">Yükle</button></div><p id="codeMsg" role="status"></p>`,[['Kapat',close_,2]]);
+ const out=$('myCode'),msg=$('codeMsg');out.value=makeCode();
+ $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(out.value);msg.textContent='Kopyalandı.'}catch(e){out.focus();out.select();msg.textContent='Kod seçildi, kopyalayabilirsin.'}};
+ $('loadCode').onclick=()=>{const o=readCode($('inCode').value);if(!o){msg.textContent='Bu kod okunamadı. Tamamını yapıştırdığından emin ol.';return}P=o;ensure();save();close_();openMap()};
+ fitModal()}
+const settings0=settings;settings=function(inGame){settings0(inGame);if(inGame)return;const b=document.createElement('button');b.className='btn';b.textContent='Kayıt kodu';b.onclick=()=>{sfx.pick();codeScreen()};$('card').appendChild(b);fitModal()};
 function boot(d){let s=d&&d.P;if(!s)try{s=JSON.parse(localStorage.getItem('meyve-v2'))}catch(e){}
  if(s&&s.open&&s.stars)P=s;else{try{const o=+localStorage.getItem('meyve-lv');if(o>1)P.open=Math.min(LEVELS,o)}catch(e){}}
  while(P.open<LEVELS&&P.stars[P.open])P.open++;uiInit();requestAnimationFrame(loop);regen();openMap();splash();setInterval(livesUI,500);$('hearts').onclick=()=>{sfx.pick();regen();P.lives>=MAX?modal('Canların dolu',`<div class="plate"><div class="big">${P.lives}</div>can hazır</div>`,[['Tamam',close_]]):modal('Canların',`<div class="plate"><em>Canın: ${P.lives} / 5 · Sıradaki can</em><div class="big wait">${clock()}</div></div>`,[['Tamam',close_]])};document.fonts&&Promise.all(['20px Candy','20px Pop'].map(f=>document.fonts.load(f,'şğİABab')))}
